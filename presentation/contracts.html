@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property &amp; Contract — Smart Property</title>
+<link rel="stylesheet" href="contracts.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="head">
+    <div class="logo"><h1>Smart<span>Property</span></h1></div>
+    <div>
+        <a class="but" href="home.html">Home</a>
+        <a class="but" href="property.html" id="dashLink" style="display:none">Dashboard</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="sect">
+    <div class="overlay">
+        <div class="info">
+            <h2 id="heroTitle">Property Contract</h2>
+            <p>Complete your agreement securely</p>
+        </div>
+    </div>
+</div>
+
+<div class="contract-section">
+
+    <!-- ===== PROPERTY DETAILS ===== -->
+    <div class="property-summary">
+        <img id="propertyImage" src="" alt="Property Image">
+        <div class="property-details">
+            <h2 id="propertyName"></h2>
+            <span id="propertyStatus" class="detail-status"></span>
+
+            <div class="detail-grid">
+                <p><b>Type:</b> <span id="propertyType"></span></p>
+                <p><b>Purpose:</b> <span id="propertyPurpose"></span></p>
+                <p><b>Price:</b> <span id="propertyPrice"></span></p>
+                <p><b>Location:</b> <span id="propertyLocation"></span></p>
+                <p><b>Area:</b> <span id="propertyArea"></span></p>
+                <p><b>Bedrooms:</b> <span id="propertyBedrooms"></span></p>
+                <p><b>Bathrooms:</b> <span id="propertyBathrooms"></span></p>
+                <p><b>Floor:</b> <span id="propertyFloor"></span></p>
+                <p><b>Year built:</b> <span id="propertyYear"></span></p>
+                <p><b>Furnished:</b> <span id="propertyFurnished"></span></p>
+            </div>
+
+            <div id="propertyFeatures" class="feature-list"></div>
+
+            <p class="detail-desc"><b>Description:</b> <span id="propertyDescription"></span></p>
+
+            <div class="owner-box">
+                <p><b>Owner:</b> <span id="ownerName"></span></p>
+                <p><b>Owner National ID:</b> <span id="ownerNationalId"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BLOCKCHAIN PROVENANCE ===== -->
+    <div class="provenance" id="provenance">
+        <div class="provenance-head">
+            <h3>Blockchain Record</h3>
+            <span id="chainBadge" class="chain-badge pending">Checking…</span>
+        </div>
+        <p class="provenance-note">
+            Every action taken on this property is permanently recorded in the platform's hash chain.
+            Any attempt to alter an earlier record breaks the chain and is detected immediately.
+        </p>
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <!-- ===== CONTRACT TEXT ===== -->
+    <div id="contractText" class="contract-note">The contract will appear here.</div>
+
+    <!-- ===== CONTRACT FORM ===== -->
+    <form id="contractForm">
+        <input type="hidden" id="propertyId">
+        <input type="hidden" id="contractType">
+
+        <div class="section-title" id="formSectionTitle">Buyer Information</div>
+
+        <div class="form-group">
+            <label for="clientName">Full Name</label>
+            <input type="text" id="clientName" required>
+        </div>
+
+        <div class="form-group">
+            <label for="clientNationalId">National ID</label>
+            <input type="text" id="clientNationalId" required>
+        </div>
+
+        <div class="form-group">
+            <label for="phoneNumber">Phone</label>
+            <input type="tel" id="phoneNumber" required>
+        </div>
+
+        <div class="form-group">
+            <label for="userEmail">Email</label>
+            <input type="email" id="userEmail" required>
+        </div>
+
+        <div class="form-group">
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod">
+                <option>Cash</option>
+                <option>Bank Transfer</option>
+                <option>Installments</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="startDate">Start Date</label>
+            <input type="date" id="startDate" required>
+        </div>
+
+        <div class="form-group" id="durationGroup">
+            <label for="duration">Duration (Months)</label>
+            <input type="number" id="duration" min="1" max="240">
+        </div>
+
+        <div class="form-group" id="totalGroup" style="display:none">
+            <label>Estimated Total</label>
+            <div class="total-box" id="totalBox">—</div>
+        </div>
+
+        <button type="submit" id="confirmBtn">Confirm Contract</button>
+    </form>
+
+    <div id="resultMessage"></div>
+</div>
+
+<script src="/logic/api-client.js"></script>
+<script src="/logic/contracts.js"></script>
+</body>
+</html>

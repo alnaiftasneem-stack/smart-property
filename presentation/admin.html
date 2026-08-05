@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Smart Property — Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="admin-header">
+  <div>
+    <h1>Smart<span>Property</span></h1>
+    <p>Administration Dashboard</p>
+  </div>
+  <div class="header-right">
+    <span class="admin-chip" id="adminEmail"></span>
+    <a class="header-link" href="/home.html">Site</a>
+    <button id="signOutBtn">Sign Out</button>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <!-- ===================== STATS ===================== -->
+  <section class="stats-grid">
+    <div class="stat"><span>Total Properties</span><strong id="totalProperties">0</strong></div>
+    <div class="stat"><span>Total Users</span><strong id="totalUsers">0</strong></div>
+    <div class="stat"><span>Property Owners</span><strong id="totalOwners">0</strong></div>
+    <div class="stat"><span>Total Contracts</span><strong id="totalContracts">0</strong></div>
+    <div class="stat"><span>Portfolio Value ($)</span><strong id="portfolioValue">0</strong></div>
+    <div class="stat"><span>Blockchain Blocks</span><strong id="totalBlocks">0</strong></div>
+    <div class="stat"><span>Protected Media</span><strong id="protectedMedia">0</strong></div>
+    <div class="stat alert-stat"><span>Fraud Attempts</span><strong id="fraudAttempts">0</strong></div>
+  </section>
+
+  <!-- ===================== FRAUD DETECTION ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Fraud Detection — Duplicate Media</h2>
+      <span id="fraudBadge" class="fraud-badge clean">No attempts recorded</span>
+    </div>
+
+    <p class="panel-note">
+      Every image and ownership document is fingerprinted twice: an exact SHA-256 hash computed on the
+      server, and a 64-bit perceptual hash that survives resizing, re-compression and minor cropping.
+      When an upload matches media already registered to a different owner, it is refused and the
+      attempt is written to the blockchain — the record below cannot be edited or deleted.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Attempted by</th><th>File</th><th>Match</th>
+              <th>Similarity</th><th>Belongs to property</th><th>Owner</th><th>Time</th></tr>
+        </thead>
+        <tbody id="fraudTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== PROPERTIES ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Property Management</h2>
+      <div class="panel-tools">
+        <input id="propertySearch" placeholder="Search by name, type, location, owner…">
+        <button class="primary-btn" id="newPropertyBtn">+ New Property</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Property</th><th>Type</th><th>Location</th>
+            <th>Price ($)</th><th>Specs</th><th>Owner</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="propertiesTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== USERS ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>User Management</h2>
+      <input id="userSearch" placeholder="Search users…">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Email</th><th>Role</th><th>Properties</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="usersTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== CONTRACTS ===================== -->
+  <section class="panel">
+    <h2>Contracts &amp; Transactions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Property</th><th>Action</th><th>Client</th><th>Owner</th>
+              <th>Price ($)</th><th>Created</th><th>Blockchain TX</th></tr>
+        </thead>
+        <tbody id="contractsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== BLOCKCHAIN ===================== -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Blockchain Ledger</h2>
+      <div class="panel-tools">
+        <select id="blockTypeFilter">
+          <option value="all">All operations</option>
+          <optgroup label="Owner operations">
+            <option value="ADD_PROPERTY">Add property</option>
+            <option value="UPDATE_PROPERTY">Update property</option>
+            <option value="DELETE_PROPERTY">Delete property</option>
+            <option value="CREATE_CONTRACT">Create contract</option>
+          </optgroup>
+          <optgroup label="Admin operations">
+            <option value="ADMIN_ADD_PROPERTY">Admin — add property</option>
+            <option value="ADMIN_UPDATE_PROPERTY">Admin — update property</option>
+            <option value="ADMIN_DELETE_PROPERTY">Admin — delete property</option>
+            <option value="ADMIN_UPDATE_USER_ROLE">Admin — change user role</option>
+            <option value="ADMIN_DELETE_USER">Admin — delete user</option>
+          </optgroup>
+          <optgroup label="Security">
+            <option value="FRAUD_ATTEMPT">Fraud attempt</option>
+          </optgroup>
+        </select>
+        <button class="primary-btn" id="verifyBlockchain">Verify Integrity</button>
+      </div>
+    </div>
+
+    <div class="chain-status" id="chainStatus">Checking chain…</div>
+
+    <p class="panel-note">
+      Every action in the platform — including every administrative action on this page —
+      is written to the hash chain with the identity of whoever performed it.
+      Nothing an administrator does is silent.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Operation</th><th>Performed by</th><th>Subject</th>
+              <th>Time</th><th>Hash</th><th>Previous hash</th></tr>
+        </thead>
+        <tbody id="blockchainTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== PROPERTY MODAL ===================== -->
+<div id="modalOverlay" class="modal-overlay" style="display:none"></div>
+
+<form id="propertyModal" class="modal" style="display:none" enctype="multipart/form-data">
+  <div class="modal-head">
+    <h3 id="modalTitle">New Property</h3>
+    <button type="button" class="close-x" id="modalClose" aria-label="Close">&times;</button>
+  </div>
+
+  <div class="modal-body">
+    <div class="grid-2">
+      <div><label>Property Name</label><input type="text" name="propertyName" required></div>
+      <div><label>Owner Email</label><input type="email" name="ownerEmail" placeholder="owner@example.com"></div>
+      <div><label>Owner Full Name</label><input type="text" name="ownerName" required></div>
+      <div><label>Owner National ID</label><input type="text" name="ownerNationalId" required></div>
+      <div>
+        <label>Type</label>
+        <select name="propertyType" required>
+          <option>Apartment</option><option>House</option><option>Villa</option>
+          <option>Studio</option><option>Townhouse</option><option>Penthouse</option>
+          <option>Office</option><option>Shop</option><option>Land</option>
+        </select>
+      </div>
+      <div>
+        <label>Purpose</label>
+        <select name="purpose"><option value="sale">For Sale</option><option value="rent">For Rent</option></select>
+      </div>
+      <div><label>Price ($)</label><input type="number" name="price" min="1" step="any" required></div>
+      <div><label>Location</label><input type="text" name="location" required></div>
+      <div><label>Area (m²)</label><input type="number" name="area" min="1" step="any"></div>
+      <div><label>Bedrooms</label><input type="number" name="bedrooms" min="0" max="30"></div>
+      <div><label>Bathrooms</label><input type="number" name="bathrooms" min="0" max="30"></div>
+      <div><label>Year Built</label><input type="number" name="yearBuilt" min="1900" max="2100"></div>
+    </div>
+
+    <label class="mt">Description</label>
+    <textarea name="description" rows="5" placeholder="Optional — owners can generate this with the AI engine."></textarea>
+
+    <div class="grid-2 mt">
+      <div><label>Property Image</label><input type="file" name="image" accept="image/*"></div>
+      <div><label>Ownership Documents</label><input type="file" name="ownershipDocs" accept=".jpg,.jpeg,.png,.pdf" multiple></div>
+    </div>
+
+    <div id="modalError" class="modal-error" style="display:none"></div>
+  </div>
+
+  <div class="modal-actions">
+    <button type="button" class="ghost-btn" id="modalCancel">Cancel</button>
+    <button type="submit" class="primary-btn" id="modalSubmit">Create Property</button>
+  </div>
+</form>
+
+<script src="/logic/api-client.js"></script>
+<script src="/logic/admin.js"></script>
+</body>
+</html>

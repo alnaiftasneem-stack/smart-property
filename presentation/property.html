@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Property — Owner Dashboard</title>
+    <link rel="stylesheet" href="property.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+
+  <body>
+    <div class="all">
+      <!-- HEADER -->
+      <div class="heade">
+        <img src="/images/5983171464225557494_120.jpg" class="logo-img" alt="Smart Property" />
+        <div>
+          <span id="userBadge"></span>
+          <a class="but" href="/home.html">Home</a>
+          <a class="but admin-only" href="/admin.html" id="adminLink" style="display:none">Admin</a>
+          <button id="addPropertyBtn" class="addfield">Add New Property</button>
+          <a class="but" href="#" id="signOutBtn">Sign Out</a>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats">
+        <div class="stat-card">
+          <p class="stat-label">Total Properties</p>
+          <h2 id="totalProperties">0</h2>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Total Value ($)</p>
+          <h2 id="totalValue">0</h2>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Average Price ($)</p>
+          <h2 id="avgPrice">0</h2>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Available Now</p>
+          <h2 id="availableCount">0</h2>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div class="section">
+        <h2 class="section-title">My Properties</h2>
+        <div id="propertiesContainer" class="properties-container"></div>
+
+        <h2 class="section-title">Contracts on My Properties</h2>
+        <p class="section-subtitle">Buyers and tenants who have signed contracts on your properties.</p>
+        <div id="ownerContractsContainer" class="contracts-container"></div>
+
+        <h2 class="section-title">My Purchases &amp; Rentals</h2>
+        <p class="section-subtitle">Properties you have bought or rented from others.</p>
+        <div id="contractsContainer" class="contracts-container"></div>
+      </div>
+
+      <!-- Overlay -->
+      <div id="overlay" style="display: none"></div>
+
+      <!-- ADD / EDIT PROPERTY FORM -->
+      <form enctype="multipart/form-data" id="newPropertyForm" style="display: none">
+
+        <div class="form-head">
+          <h3 id="formTitle">Add New Property</h3>
+          <button type="button" id="closeFormBtn" class="close-x" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="form-body">
+
+          <!-- ===== Owner ===== -->
+          <fieldset class="form-block">
+            <legend>Owner Details</legend>
+            <div class="grid-2">
+              <div>
+                <label for="ownerName">Owner Full Name</label>
+                <input type="text" id="ownerName" name="ownerName" placeholder="Enter name" required />
+              </div>
+              <div>
+                <label for="ownerNationalId">Owner National ID</label>
+                <input type="text" id="ownerNationalId" name="ownerNationalId" placeholder="Enter national ID" required />
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ===== Core ===== -->
+          <fieldset class="form-block">
+            <legend>Property Details</legend>
+            <div class="grid-2">
+              <div>
+                <label for="propertyName">Property Name</label>
+                <input type="text" id="propertyName" name="propertyName" placeholder="e.g. Cedar Heights" required />
+              </div>
+              <div>
+                <label for="propertyType">Property Type</label>
+                <select id="propertyType" name="propertyType" required>
+                  <option value="Apartment">Apartment</option>
+                  <option value="House">House</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Studio">Studio</option>
+                  <option value="Townhouse">Townhouse</option>
+                  <option value="Penthouse">Penthouse</option>
+                  <option value="Office">Office</option>
+                  <option value="Shop">Shop</option>
+                  <option value="Land">Land</option>
+                </select>
+              </div>
+              <div>
+                <label for="price">Price ($)</label>
+                <input type="number" id="price" name="price" min="1" step="any" placeholder="Enter price" required />
+              </div>
+              <div>
+                <label for="purpose">Listing Purpose</label>
+                <select id="purpose" name="purpose">
+                  <option value="sale">For Sale</option>
+                  <option value="rent">For Rent</option>
+                </select>
+              </div>
+              <div class="span-2">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" placeholder="City, district" required />
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ===== Specification (feeds the AI engine) ===== -->
+          <fieldset class="form-block">
+            <legend>Specification <span class="legend-hint">— the more you fill, the richer the generated description</span></legend>
+            <div class="grid-4">
+              <div>
+                <label for="area">Area (m²)</label>
+                <input type="number" id="area" name="area" min="1" step="any" placeholder="e.g. 140" />
+              </div>
+              <div>
+                <label for="bedrooms">Bedrooms</label>
+                <input type="number" id="bedrooms" name="bedrooms" min="0" max="30" placeholder="e.g. 3" />
+              </div>
+              <div>
+                <label for="bathrooms">Bathrooms</label>
+                <input type="number" id="bathrooms" name="bathrooms" min="0" max="30" placeholder="e.g. 2" />
+              </div>
+              <div>
+                <label for="floorNumber">Floor</label>
+                <input type="number" id="floorNumber" name="floorNumber" min="0" max="200" placeholder="e.g. 5" />
+              </div>
+              <div>
+                <label for="yearBuilt">Year Built</label>
+                <input type="number" id="yearBuilt" name="yearBuilt" min="1900" max="2100" placeholder="e.g. 2022" />
+              </div>
+              <div class="checkbox-cell">
+                <label class="inline-check">
+                  <input type="checkbox" id="furnished" name="furnished" value="1" />
+                  <span>Furnished</span>
+                </label>
+              </div>
+            </div>
+
+            <label class="features-label">Features</label>
+            <div class="features-grid" id="featuresGrid">
+              <label><input type="checkbox" name="featureBox" value="parking"><span>Parking</span></label>
+              <label><input type="checkbox" name="featureBox" value="garden"><span>Garden</span></label>
+              <label><input type="checkbox" name="featureBox" value="pool"><span>Pool</span></label>
+              <label><input type="checkbox" name="featureBox" value="elevator"><span>Elevator</span></label>
+              <label><input type="checkbox" name="featureBox" value="balcony"><span>Balcony</span></label>
+              <label><input type="checkbox" name="featureBox" value="security"><span>Security</span></label>
+              <label><input type="checkbox" name="featureBox" value="seaView"><span>Sea View</span></label>
+              <label><input type="checkbox" name="featureBox" value="cityView"><span>City View</span></label>
+              <label><input type="checkbox" name="featureBox" value="ac"><span>Central A/C</span></label>
+              <label><input type="checkbox" name="featureBox" value="heating"><span>Heating</span></label>
+              <label><input type="checkbox" name="featureBox" value="gym"><span>Gym</span></label>
+              <label><input type="checkbox" name="featureBox" value="storage"><span>Storage</span></label>
+              <label><input type="checkbox" name="featureBox" value="kitchen"><span>Fitted Kitchen</span></label>
+              <label><input type="checkbox" name="featureBox" value="maidRoom"><span>Maid's Room</span></label>
+              <label><input type="checkbox" name="featureBox" value="solar"><span>Solar Panels</span></label>
+            </div>
+          </fieldset>
+
+          <!-- ===== AI DESCRIPTION GENERATOR ===== -->
+          <fieldset class="form-block ai-block">
+            <legend>Description</legend>
+
+            <div class="ai-panel">
+              <div class="ai-panel-head">
+                <span class="ai-badge">AI</span>
+                <span class="ai-panel-title">Description Generator</span>
+                <span class="ai-engine-tag" id="aiEngineTag"></span>
+              </div>
+
+              <div class="ai-controls">
+                <div>
+                  <label for="aiLanguage">Language</label>
+                  <select id="aiLanguage">
+                    <option value="en">English</option>
+                    <option value="ar">العربية</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="aiTone">Writing style</label>
+                  <select id="aiTone">
+                    <option value="professional">Professional</option>
+                    <option value="friendly">Friendly</option>
+                    <option value="luxury">Luxury</option>
+                    <option value="concise">Concise</option>
+                  </select>
+                </div>
+                <div class="ai-buttons">
+                  <button type="button" id="generateDescriptionBtn" class="ai-description-btn">Generate</button>
+                  <button type="button" id="regenerateDescriptionBtn" class="ai-secondary-btn" disabled>Try another</button>
+                </div>
+              </div>
+
+              <textarea name="description" id="descriptionInput" rows="6"
+                        placeholder="Write a description, or fill the fields above and let the generator draft one for you."></textarea>
+
+              <div class="ai-footer">
+                <small id="descriptionAiStatus" class="ai-status"></small>
+                <small class="ai-meter"><span id="descWordCount">0</span> words</small>
+              </div>
+
+              <!-- ما استنتجه المحرّك من بيانات العقار -->
+              <div class="ai-insight" id="aiInsight" style="display:none">
+                <div class="ai-insight-title">What the engine inferred from your data</div>
+                <div class="ai-chips" id="aiChips"></div>
+                <div class="ai-plan" id="aiPlan"></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- ===== Files ===== -->
+          <fieldset class="form-block">
+            <legend>Files
+              <span class="legend-hint">— every upload is fingerprinted to prevent re-use of another listing's media</span>
+            </legend>
+            <div class="grid-2">
+              <div>
+                <label for="imageInput">Property Image</label>
+                <input type="file" name="image" id="imageInput" accept="image/*" />
+                <div id="imagePreviewBox" class="preview-box" style="display:none">
+                  <img id="imagePreview" alt="Preview" />
+                  <span id="imageFingerprint" class="fingerprint-tag"></span>
+                </div>
+                <div id="currentImageNote" class="file-note"></div>
+              </div>
+              <div>
+                <label for="ownershipDocsInput">Proof of Ownership</label>
+                <input type="file" name="ownershipDocs" id="ownershipDocsInput" accept=".jpg,.jpeg,.png,.pdf" multiple />
+                <div id="docsFingerprint" class="file-note"></div>
+                <div id="currentDocsNote" class="file-note"></div>
+              </div>
+            </div>
+
+            <div class="fraud-note">
+              <strong>Originality check.</strong>
+              Each file is reduced to two fingerprints: an exact cryptographic hash computed on the server,
+              and a perceptual hash computed here in your browser. If a file matches media already registered
+              on another property, the upload is refused and the attempt is written to the blockchain.
+            </div>
+          </fieldset>
+
+          <div id="formError" class="form-error" style="display:none"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="cancelFormBtn" class="btn-ghost">Cancel</button>
+          <input class="s" type="submit" id="submitBtn" value="Add Property" />
+        </div>
+      </form>
+    </div>
+
+    <script src="/logic/api-client.js"></script>
+    <script src="/logic/image-fingerprint.js"></script>
+    <script src="/logic/property.js"></script>
+  </body>
+</html>
